@@ -58,15 +58,26 @@
             <input id="typeInput" type="text" placeholder="Meena, seventh month, BP 120 by 80, next visit Tuesday" />
             <button class="btn" type="submit">Go</button>
           </form>
+          <!-- Test cases: 2 patients per language, matching the demo data -->
           <div class="samples">
-            <span class="muted">Try:</span>
-            <button class="chip" data-sample="மீனா ஏழாவது மாதம் பிபி 120 பை 80 இரும்பு மாத்திரை கொடுத்தேன் அடுத்த வருகை செவ்வாய்">மீனா (தமிழ்)</button>
-            <button class="chip" data-sample="पूजा नौवां महीना बीपी 130 बटा 85 आयरन दिया अगली विज़िट शुक्रवार">पूजा (हिन्दी)</button>
-            <button class="chip" data-sample="सुनीता पांचवां महीना खून बह रहा है तेज़ सिरदर्द अगली विज़िट कल">सुनीता ⚠️</button>
-            <button class="chip" data-sample="Meena, seventh month, BP 120 by 80, iron tablets given, next visit Tuesday">Meena…</button>
-            <button class="chip" data-sample="Priya, baby 10 days old, weight checked, BCG given, next visit in 7 days">Priya (ambiguous)</button>
-            <button class="chip" data-sample="Sunita, fifth month, bleeding and severe headache, next visit tomorrow">Danger sign</button>
-            <button class="chip" data-sample="Kamala, fourth month, BP 110 by 70">Missing date</button>
+            <span class="muted">தமிழ்:</span>
+            <button class="chip" data-sample="மீனா ஏழாவது மாசம் பிபி 120 பை 80 இரும்பு மாத்திரை கொடுத்தேன் அடுத்த வருகை செவ்வாய்">🤰 மீனா</button>
+            <button class="chip" data-sample="காவ்யா குழந்தை 9 மாசம் எடை பார்த்தேன் அடுத்த வருகை அடுத்த வாரம்">🧒 காவ்யா</button>
+          </div>
+          <div class="samples">
+            <span class="muted">हिन्दी:</span>
+            <button class="chip" data-sample="पूजा नौवां महीना बीपी 130 बटा 85 आयरन दिया अगली विज़िट शुक्रवार">🤰 पूजा</button>
+            <button class="chip" data-sample="सुनीता पांचवां महीना खून बह रहा है तेज़ सिरदर्द अगली विज़िट कल">⚠️ सुनीता</button>
+          </div>
+          <div class="samples">
+            <span class="muted">English:</span>
+            <button class="chip" data-sample="Priya K, eighth month, BP 124 by 82, calcium given, next visit Friday">🤰 Priya K</button>
+            <button class="chip" data-sample="Priya M, baby 10 days old, weight checked, BCG given, next visit in 7 days">👶 Priya M</button>
+          </div>
+          <div class="samples">
+            <span class="muted">More:</span>
+            <button class="chip" data-sample="Priya, baby 10 days old, weight checked, BCG given, next visit in 7 days">Priya? (which one)</button>
+            <button class="chip" data-sample="Kamala, fourth month, BP 110 by 70">New + missing date</button>
             <button class="chip" data-sample="Who is due today?">Who is due?</button>
             <button class="chip" data-sample="Make my report">Report</button>
           </div>

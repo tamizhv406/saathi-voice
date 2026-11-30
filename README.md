@@ -98,6 +98,21 @@ The app starts with six families, each with a full visit history recorded in the
 
 **Settings → Reset demo data** restores them at any time.
 
+### Test cases: 2 patients per language
+
+Speak these (or tap the matching button under "No mic? Type the sentence instead"). Each one is also an automated test in `tests/parser.test.js`.
+
+| Language | Patient | Say | Expected card |
+|---|---|---|---|
+| தமிழ் | Meena S | மீனா ஏழாவது மாசம் பிபி 120 பை 80 இரும்பு மாத்திரை கொடுத்தேன் அடுத்த வருகை செவ்வாய் | Pregnant, month 7, BP 120/80, Iron tablets, next visit Tuesday |
+| தமிழ் | Kavya | காவ்யா குழந்தை 9 மாசம் எடை பார்த்தேன் அடுத்த வருகை அடுத்த வாரம் | Child, 9 months, Weight checked, next visit in 1 week |
+| हिन्दी | Pooja Yadav | पूजा नौवां महीना बीपी 130 बटा 85 आयरन दिया अगली विज़िट शुक्रवार | Pregnant, month 9, BP 130/85, Iron tablets, next visit Friday |
+| हिन्दी | Sunita Devi | सुनीता पांचवां महीना खून बह रहा है तेज़ सिरदर्द अगली विज़िट कल | Pregnant, month 5, **red urgent banner** (Bleeding, Severe headache), next visit tomorrow |
+| English | Priya K | Priya K, eighth month, BP 124 by 82, calcium given, next visit Friday | Pregnant, month 8, BP 124/82, Calcium, next visit Friday |
+| English | Priya M | Priya M, baby 10 days old, weight checked, BCG given, next visit in 7 days | Newborn, 10 days, BCG vaccine, next visit in 7 days |
+
+Then say **"yes" / "சரி" / "हाँ"** to save, or a correction such as **"No, next visit Wednesday"**.
+
 ## How it works
 
 ```

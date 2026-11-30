@@ -185,3 +185,35 @@ console.log(`\n${passed} tests passed`);
   eq(P.parse('சுனிதா ரத்தப்போக்கு இருக்கு தலைவலி இருக்கு', { today }).danger_signs, ['Bleeding', 'Severe headache'], 'Tamil தலைவலி');
   eq(P.parse('அடுத்த வருகை ஒரு வாரம் கழித்து', { today }).next_visit_date, '2026-12-05', 'Tamil ஒரு வாரம் கழித்து');
 })();
+
+// Demo test cases: 2 patients per language (same sentences as the sample buttons in index.html)
+(function () {
+  const ppl = [
+    { id: 'b1', name: 'Meena S', aliases: ['மீனா', 'मीना'] }, { id: 'b2', name: 'Kavya', aliases: ['காவ்யா', 'काव्या'] },
+    { id: 'b3', name: 'Sunita Devi', aliases: ['சுனிதா', 'सुनीता'] }, { id: 'b4', name: 'Pooja Yadav', aliases: ['பூஜா', 'पूजा'] },
+    { id: 'b5', name: 'Priya K', aliases: ['பிரியா', 'प्रिया'] }, { id: 'b6', name: 'Priya M', aliases: ['பிரியா', 'प्रिया'] },
+  ];
+  const mon = new Date(2026, 10, 30); // Monday 30 Nov 2026
+  const cases = [
+    ['தமிழ் · Meena', 'மீனா ஏழாவது மாசம் பிபி 120 பை 80 இரும்பு மாத்திரை கொடுத்தேன் அடுத்த வருகை செவ்வாய்',
+      { name: 'Meena S', category: 'pregnant', pregnancy_month: 7, bp: '120/80', medicines: ['Iron (IFA) tablets'], danger_signs: [], next_visit_date: '2026-12-01' }],
+    ['தமிழ் · Kavya', 'காவ்யா குழந்தை 9 மாசம் எடை பார்த்தேன் அடுத்த வருகை அடுத்த வாரம்',
+      { name: 'Kavya', category: 'child', pregnancy_month: null, baby_age: '9 months', checks: ['Weight'], next_visit_date: '2026-12-07' }],
+    ['हिन्दी · Pooja', 'पूजा नौवां महीना बीपी 130 बटा 85 आयरन दिया अगली विज़िट शुक्रवार',
+      { name: 'Pooja Yadav', category: 'pregnant', pregnancy_month: 9, bp: '130/85', medicines: ['Iron (IFA) tablets'], next_visit_date: '2026-12-04' }],
+    ['हिन्दी · Sunita', 'सुनीता पांचवां महीना खून बह रहा है तेज़ सिरदर्द अगली विज़िट कल',
+      { name: 'Sunita Devi', category: 'pregnant', pregnancy_month: 5, danger_signs: ['Bleeding', 'Severe headache'], next_visit_date: '2026-12-01' }],
+    ['English · Priya K', 'Priya K, eighth month, BP 124 by 82, calcium given, next visit Friday',
+      { name: 'Priya K', category: 'pregnant', pregnancy_month: 8, bp: '124/82', medicines: ['Calcium'], next_visit_date: '2026-12-04' }],
+    ['English · Priya M', 'Priya M, baby 10 days old, weight checked, BCG given, next visit in 7 days',
+      { name: 'Priya M', category: 'newborn', baby_age: '10 days', medicines: ['BCG vaccine'], next_visit_date: '2026-12-07' }],
+  ];
+  for (const [label, s, want] of cases) {
+    const r = P.parse(s, { today: mon });
+    const m = P.matchName(s, ppl);
+    assert.strictEqual(m.status, 'match', label + ' name status');
+    const got = { ...r, name: m.beneficiary.name };
+    for (const k of Object.keys(want)) assert.deepStrictEqual(got[k], want[k], `${label}: ${k}`);
+    console.log('✓ demo case ' + label);
+  }
+})();
