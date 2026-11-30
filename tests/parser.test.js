@@ -171,3 +171,17 @@ console.log(`\n${passed} tests passed`);
   eq(pp('இன்றைக்கு யார்').intent, 'due_today', 'Tamil இன்றைக்கு யார் query');
   eq(pp('next visit sani').next_visit_date, '2026-12-05', 'Tanglish sani = Saturday');
 })();
+
+// Regression tests: accuracy sweep (names with suffixes, Hinglish, similar names)
+(function () {
+  const eq = (a, b, label) => { assert.deepStrictEqual(a, b, label); console.log('✓ ' + label); };
+  const ppl = [{ id: 'b1', name: 'Meena S', aliases: ['மீனா', 'मीना'] }, { id: 'b2', name: 'Pooja Yadav', aliases: ['பூஜா', 'पूजा'] }];
+  eq(P.matchName('மீனாவுக்கு பிபி பார்த்தேன்', ppl).beneficiary.name, 'Meena S', 'Tamil name with case suffix');
+  eq(P.matchName('Reena fifth month', ppl).status, 'new', '"Reena" is not "Meena"');
+  eq(P.matchName('नई मरीज़ रीना तीसरा महीना', ppl).name, 'रीना', 'Hindi new patient "रीना" is not "मीना"');
+  eq(P.parse('Pooja eight month BP 140 by 90', { today }).pregnancy_month, 8, 'cardinal "eight month"');
+  eq(P.parse('Pooja ka BP 130 by 80 hai, nauva mahina', { today }).pregnancy_month, 9, 'Hinglish nauva mahina');
+  eq(P.parse('agli visit kal', { today }).next_visit_date, '2026-11-29', 'Hinglish kal = tomorrow');
+  eq(P.parse('சுனிதா ரத்தப்போக்கு இருக்கு தலைவலி இருக்கு', { today }).danger_signs, ['Bleeding', 'Severe headache'], 'Tamil தலைவலி');
+  eq(P.parse('அடுத்த வருகை ஒரு வாரம் கழித்து', { today }).next_visit_date, '2026-12-05', 'Tamil ஒரு வாரம் கழித்து');
+})();

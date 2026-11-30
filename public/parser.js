@@ -86,6 +86,9 @@
   const ORDINALS = {
     first: 1, one: 1, second: 2, two: 2, third: 3, three: 3, fourth: 4, four: 4, fifth: 5, five: 5,
     sixth: 6, six: 6, seventh: 7, seven: 7, eighth: 8, eight: 8, ninth: 9, nine: 9, tenth: 10, ten: 10,
+    // Hinglish
+    pehla: 1, pahla: 1, dusra: 2, doosra: 2, teesra: 3, tisra: 3, chautha: 4, chotha: 4, paanchva: 5, panchva: 5, panchvan: 5,
+    chhatha: 6, chatha: 6, chhata: 6, saatva: 7, satva: 7, saatvan: 7, aathva: 8, athva: 8, aathvan: 8, nauva: 9, nauvan: 9, nova: 9,
     // Tamil
     'முதல்': 1, 'முதலாவது': 1, 'இரண்டாவது': 2, 'ரெண்டாவது': 2, 'மூன்றாவது': 3, 'மூணாவது': 3,
     'நான்காவது': 4, 'நாலாவது': 4, 'ஐந்தாவது': 5, 'அஞ்சாவது': 5, 'ஆறாவது': 6, 'ஏழாவது': 7,
@@ -133,7 +136,7 @@
     { label: 'Bleeding', words: ['bleeding', 'blood loss', 'ரத்தப்போக்கு', 'இரத்தப்போக்கு', 'ரத்தம் போகுது', 'खून बह', 'रक्तस्राव', 'ब्लीडिंग'] },
     { label: 'Fits / convulsions', words: ['fits', 'fit', 'convulsion', 'convulsions', 'seizure', 'வலிப்பு', 'दौरा', 'दौरे', 'झटके'] },
     { label: 'Fever', words: ['high fever', 'fever', 'அதிக காய்ச்சல்', 'காய்ச்சல்', 'तेज बुखार', 'बुखार'] },
-    { label: 'Severe headache', words: ['severe headache', 'headache', 'கடுமையான தலைவலி', 'तेज सिरदर्द', 'सिरदर्द'] },
+    { label: 'Severe headache', words: ['severe headache', 'headache', 'கடுமையான தலைவலி', 'தலைவலி','तेज सिरदर्द', 'सिरदर्द'] },
     { label: 'Blurred vision', words: ['blurred vision', 'blurry vision', 'கண் மங்கல்', 'धुंधला'] },
     { label: 'Swelling', words: ['swelling', 'swollen', 'வீக்கம்', 'सूजन'] },
     { label: 'Baby not feeding', words: ['not feeding', 'not drinking milk', 'not taking milk', 'பால் குடிக்கவில்லை', 'பால் குடிக்கல', 'दूध नहीं पी'] },
@@ -153,15 +156,17 @@
   const STOPWORDS = new Set(['the', 'a', 'an', 'is', 'was', 'and', 'visit', 'next', 'today', 'for', 'to', 'of', 'in', 'on', 'at', 'baby', 'mother', 'i', 'did', 'went', 'checked', 'check', 'given', 'month', 'pregnant', 'bp', 'ku', 'ki', 'ka', 'ko', 'ne', 'hai', 'please', 'okay', 'ok', 'yes', 'no', 'new', 'patient', 'house', 'home', 'not', 'she', 'he', 'her', 'his', 'has', 'had', 'with', 'and', 'also', 'very', 'high', 'low', 'severe', 'little', 'today', 'yesterday', 'went', 'saw', 'met', 'name',
     // Tamil / Hindi filler words that are never a patient name
     'குழந்தை', 'இன்று', 'இன்னைக்கு', 'நாளை', 'நேற்று', 'अगली', 'आज', 'कल', 'बच्चा', 'बच्ची', 'बच्चे',
-    'நாள்', 'நாட்கள்', 'வாரம்', 'மாதம்', 'दिन', 'हफ्ते', 'हफ्ता', 'महीना', 'महीने']);
+    'நாள்', 'நாட்கள்', 'வாரம்', 'மாதம்', 'मास', 'दिन', 'हफ्ते', 'हफ्ता', 'महीना', 'महीने',
+    'months', 'days', 'weeks', 'years', 'old', 'week', 'day', 'year', 'புதிய', 'புது', 'நோயாளி', 'மாசம்', 'नई', 'नया', 'मरीज़', 'मरीज', 'को', 'का', 'की', 'है']);
 
   // ---------- extractors ----------
   function parseMonth(t) {
     let m = t.match(/(\d{1,2})\s*(?:st|nd|rd|th)?\s*(?:month|mahina|mahine|maasam|masam|madham)/);
     if (!m) m = t.match(/month\s*(\d{1,2})(?!\s*(?:old|s old))/);
     if (!m) {
-      const w = t.match(/(first|second|third|fourth|fifth|sixth|seventh|eighth|ninth)\s+(?:month|mahina|maasam)/);
-      if (w) return ORDINALS[w[1]];
+      const latin = Object.keys(ORDINALS).filter((k) => /^[a-z]+$/.test(k)).join('|');
+      const w = t.match(new RegExp(`(?:^|[^a-z])(${latin})\\s+(?:month|mahina|mahine|maasam|masam)(?!s?\\s*old)`));
+      if (w && ORDINALS[w[1]] <= 9) return ORDINALS[w[1]];
     }
     if (!m) m = t.match(/(\d{1,2})\s*(?:வது|ஆவது|ஆம்)?\s*மா(?:த|ச)/);
     if (!m) m = t.match(/(\d{1,2})\s*(?:वां|वाँ|वें|वा)?\s*(?:महीन|माह)/);
@@ -247,7 +252,7 @@
 
   function parseDateFrom(t, today) {
     if (/day after tomorrow|parso|परसों|நாளை மறுநாள்|நாளன்னைக்கு/.test(t)) return ymd(addDays(today, 2));
-    if (/(^|[^a-z])(tomorrow|next day|naalai|naale|nalaiku)([^a-z]|$)|நாளை|நாளைக்கு|(^|\s)कल(?=$|[\s,.;:!?।])/.test(t)) return ymd(addDays(today, 1));
+    if (/(^|[^a-z])(tomorrow|next day|naalai|naale|nalaiku|kal)([^a-z]|$)|நாளை|நாளைக்கு|(^|\s)कल(?=$|[\s,.;:!?।])/.test(t)) return ymd(addDays(today, 1));
     let m = t.match(/(?:in|after)\s+(\d{1,2}|one|two|three|four|five|six|seven|eight|nine|ten|fourteen|fifteen|twenty|thirty)\s+(day|days|week|weeks)/)
       || t.match(/(\d{1,2}|one|two|three|four|five|six|seven|eight|nine|ten|fourteen|fifteen)\s+(day|days|week|weeks)\s+(?:later|after)/);
     if (m) {
@@ -256,7 +261,7 @@
     }
     m = t.match(/(\d{1,2})\s*(நாள்|நாட்கள்|दिन)\s*(கழித்து|கழிச்சு|बाद)/);
     if (m) return ymd(addDays(today, Number(m[1])));
-    if (/next week|one week|a week|அடுத்த வாரம்|अगले हफ्ते|अगले हफ़्ते|एक हफ्ते/.test(t)) return ymd(addDays(today, 7));
+    if (/next week|one week|a week|அடுத்த வாரம்|ஒரு வாரம்|अगले हफ्ते|अगले हफ़्ते|एक हफ्ते/.test(t)) return ymd(addDays(today, 7));
     // explicit dates: "5th december", "december 5", "5/12"
     m = t.match(/(\d{1,2})(?:st|nd|rd|th)?\s+(?:of\s+)?(jan(?:uary)?|feb(?:ruary)?|mar(?:ch)?|apr(?:il)?|may|june?|july?|aug(?:ust)?|sept?(?:ember)?|oct(?:ober)?|nov(?:ember)?|dec(?:ember)?)/)
       || null;
@@ -306,7 +311,14 @@
       // Skip filler and keyword tokens: "महीना" (month) is 0.8 similar to "मीना" (Meena)
       for (const tok of toks) {
         if (STOPWORDS.has(tok) || isKeyword(tok) || /^\d/.test(tok)) continue;
-        for (const k of keys) best = Math.max(best, similarity(tok, k));
+        for (const k of keys) {
+          let sc = similarity(tok, k);
+          // A different first letter is a different name ("Reena" / "Meena"), unless it is very close
+          if (sc < 1 && tok[0] !== k[0] && sc < 0.85) sc = 0;
+          // Name with a case suffix: "மீனாவுக்கு", "पूजा को" is split already, "meenaku"
+          if (k.length >= 3 && tok.length > k.length && tok.startsWith(k)) sc = Math.max(sc, 0.9);
+          best = Math.max(best, sc);
+        }
       }
       // surname initial / full-name bonus, e.g. "Priya K" or "Priya Kumar"
       let bonus = 0;
