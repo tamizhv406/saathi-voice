@@ -66,6 +66,10 @@ The badge changes to "AI: on". If the AI call fails or the key is not set, the a
 node server.js     # Node 18+, no npm install needed
 ```
 
+### Deploy on Vercel
+
+Import the repo at [vercel.com/new](https://vercel.com/new) and click **Deploy**. No settings are needed: `vercel.json` serves `public/` as the static app and `api/health.js` / `api/extract.js` run as serverless functions (they share `lib/ai.js` with `server.js`). To turn AI on, add `GEMINI_API_KEY` under **Project → Settings → Environment Variables** and redeploy.
+
 ## Try it (demo script)
 
 Choose your language from the top-right dropdown (தமிழ் / हिन्दी / English), tap the mic and say:
