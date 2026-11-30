@@ -1,0 +1,14 @@
+# Render Blueprint: one free Node web service. No build step and no dependencies.
+services:
+  - type: web
+    name: saathi-voice
+    runtime: node
+    plan: free
+    buildCommand: "echo no build needed"
+    startCommand: node server.js
+    healthCheckPath: /api/health
+    envVars:
+      - key: GEMINI_API_KEY
+        sync: false
+      - key: GEMINI_MODEL
+        value: gemini-2.5-flash

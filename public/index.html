@@ -1,0 +1,211 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <meta name="theme-color" content="#0b5d4b" />
+  <title>Saathi Voice — voice logbook for ASHA workers</title>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Ccircle cx='32' cy='32' r='32' fill='%230b5d4b'/%3E%3Crect x='25' y='14' width='14' height='24' rx='7' fill='white'/%3E%3Cpath d='M19 32a13 13 0 0 0 26 0' stroke='white' stroke-width='4' fill='none'/%3E%3Crect x='30' y='44' width='4' height='8' fill='white'/%3E%3C/svg%3E" />
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <div class="app">
+    <header class="topbar">
+      <button class="brand" data-nav="home" aria-label="Home">
+        <span class="logo" aria-hidden="true">🎙️</span>
+        <span>Saathi Voice</span>
+      </button>
+      <div class="top-actions">
+        <span id="aiBadge" class="badge" title="How spoken sentences are understood">…</span>
+        <select id="langSelect" aria-label="Language">
+          <option value="ta-IN">தமிழ்</option>
+          <option value="hi-IN">हिन्दी</option>
+          <option value="en-IN">English</option>
+        </select>
+      </div>
+    </header>
+
+    <div id="urgentBanner" class="urgent hidden" role="alert">
+      <div>
+        <strong>⚠️ <span data-i18n="urgentTitle">This may be urgent</span></strong>
+        <div id="urgentText"></div>
+      </div>
+      <a id="callPhc" class="btn btn-danger" href="tel:108">📞 <span data-i18n="callPhc">Call PHC</span></a>
+    </div>
+
+    <main>
+      <!-- HOME -->
+      <section id="screen-home" class="screen">
+        <h1 id="greeting" class="greeting"></h1>
+        <p class="sub" data-i18n="homeHint">Tap the mic and speak after a visit.</p>
+
+        <div class="mic-wrap">
+          <button id="micBtn" class="mic" aria-label="Speak">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 15a3 3 0 0 0 3-3V6a3 3 0 1 0-6 0v6a3 3 0 0 0 3 3Zm5-3a5 5 0 0 1-10 0H5a7 7 0 0 0 6 6.92V22h2v-3.08A7 7 0 0 0 19 12h-2Z"/></svg>
+          </button>
+          <div id="micLabel" class="mic-label" data-i18n="speak">Speak</div>
+        </div>
+
+        <div id="liveBox" class="live hidden" aria-live="polite">
+          <div class="live-label" data-i18n="listening">Listening…</div>
+          <div id="liveText" class="live-text"></div>
+        </div>
+        <div id="statusMsg" class="status hidden" aria-live="assertive"></div>
+
+        <details class="type-box">
+          <summary data-i18n="typeInstead">No mic? Type the sentence instead</summary>
+          <form id="typeForm" class="row">
+            <input id="typeInput" type="text" placeholder="Meena, seventh month, BP 120 by 80, next visit Tuesday" />
+            <button class="btn" type="submit">Go</button>
+          </form>
+          <div class="samples">
+            <span class="muted">Try:</span>
+            <button class="chip" data-sample="மீனா ஏழாவது மாதம் பிபி 120 பை 80 இரும்பு மாத்திரை கொடுத்தேன் அடுத்த வருகை செவ்வாய்">மீனா (தமிழ்)</button>
+            <button class="chip" data-sample="पूजा नौवां महीना बीपी 130 बटा 85 आयरन दिया अगली विज़िट शुक्रवार">पूजा (हिन्दी)</button>
+            <button class="chip" data-sample="सुनीता पांचवां महीना खून बह रहा है तेज़ सिरदर्द अगली विज़िट कल">सुनीता ⚠️</button>
+            <button class="chip" data-sample="Meena, seventh month, BP 120 by 80, iron tablets given, next visit Tuesday">Meena…</button>
+            <button class="chip" data-sample="Priya, baby 10 days old, weight checked, BCG given, next visit in 7 days">Priya (ambiguous)</button>
+            <button class="chip" data-sample="Sunita, fifth month, bleeding and severe headache, next visit tomorrow">Danger sign</button>
+            <button class="chip" data-sample="Kamala, fourth month, BP 110 by 70">Missing date</button>
+            <button class="chip" data-sample="Who is due today?">Who is due?</button>
+            <button class="chip" data-sample="Make my report">Report</button>
+          </div>
+        </details>
+
+        <div class="section-head">
+          <h2 data-i18n="todaysVisits">Today's visits</h2>
+          <button class="link" id="speakDueBtn">🔊</button>
+        </div>
+        <ul id="dueList" class="list"></ul>
+
+        <nav class="bottom-nav">
+          <button class="btn btn-ghost" data-nav="people">👥 <span data-i18n="beneficiaries">Beneficiaries</span></button>
+          <button class="btn btn-ghost" data-nav="report">📊 <span data-i18n="report">Report</span></button>
+          <button class="btn btn-ghost" data-nav="settings">⚙️ <span data-i18n="settings">Settings</span></button>
+        </nav>
+      </section>
+
+      <!-- REVIEW / CONFIRM -->
+      <section id="screen-review" class="screen hidden">
+        <h1 data-i18n="checkVisit">Check this visit</h1>
+        <p class="transcript">“<span id="reviewTranscript"></span>” <span id="sourceTag" class="badge"></span></p>
+
+        <div id="disambig" class="disambig hidden">
+          <p id="disambigQ" class="q"></p>
+          <div id="disambigBtns" class="row wrap"></div>
+        </div>
+
+        <form id="visitForm" class="card form" autocomplete="off">
+          <label><span data-i18n="fName">Name</span>
+            <input name="name" required />
+            <small id="newTag" class="tag hidden" data-i18n="newBeneficiary">New beneficiary</small>
+          </label>
+          <label><span data-i18n="fCategory">Category</span>
+            <select name="category">
+              <option value="">—</option>
+              <option value="pregnant">🤰 Pregnant</option>
+              <option value="newborn">👶 Newborn</option>
+              <option value="child">🧒 Child</option>
+            </select>
+          </label>
+          <div class="row two">
+            <label><span data-i18n="fMonth">Pregnancy month</span>
+              <input name="pregnancy_month" type="number" min="1" max="9" inputmode="numeric" />
+            </label>
+            <label><span data-i18n="fBabyAge">Baby age</span>
+              <input name="baby_age" placeholder="10 days" />
+            </label>
+          </div>
+          <div class="row two">
+            <label><span data-i18n="fBP">BP</span>
+              <input name="bp" placeholder="120/80" pattern="\d{2,3}/\d{2,3}" title="e.g. 120/80" />
+            </label>
+            <label class="hl-date"><span data-i18n="fNext">Next visit</span>
+              <input name="next_visit_date" type="date" />
+            </label>
+          </div>
+          <label><span data-i18n="fChecks">Checks done</span>
+            <input name="checks" placeholder="BP, Weight" />
+          </label>
+          <label><span data-i18n="fMeds">Medicines given</span>
+            <input name="medicines" placeholder="Iron (IFA) tablets" />
+          </label>
+          <label><span data-i18n="fNotes">Notes</span>
+            <input name="notes" />
+          </label>
+          <label><span data-i18n="fDanger">Danger signs</span>
+            <input name="danger_signs" placeholder="none" />
+          </label>
+        </form>
+
+        <div id="confirmLive" class="live hidden" aria-live="polite">
+          <div class="live-label" data-i18n="listening">Listening…</div>
+          <div id="confirmText" class="live-text"></div>
+        </div>
+        <div id="reviewStatus" class="status hidden" aria-live="assertive"></div>
+
+        <div class="actions">
+          <button id="saveBtn" class="btn btn-primary big">✅ <span data-i18n="save">Save</span></button>
+          <button id="correctBtn" class="btn big">🎙️ <span data-i18n="correctByVoice">Correct by voice</span></button>
+          <button id="cancelBtn" class="btn btn-ghost">✖ <span data-i18n="cancel">Cancel</span></button>
+        </div>
+        <p class="hint" data-i18n="confirmHint">Say “yes” to save, or say what to change — e.g. “No, next visit Wednesday”.</p>
+      </section>
+
+      <!-- BENEFICIARIES -->
+      <section id="screen-people" class="screen hidden">
+        <div class="section-head">
+          <h1 data-i18n="beneficiaries">Beneficiaries</h1>
+          <button class="btn btn-ghost" data-nav="home">← <span data-i18n="back">Back</span></button>
+        </div>
+        <ul id="peopleList" class="list"></ul>
+      </section>
+
+      <!-- DETAIL -->
+      <section id="screen-detail" class="screen hidden">
+        <div class="section-head">
+          <h1 id="detailName"></h1>
+          <button class="btn btn-ghost" data-nav="people">← <span data-i18n="back">Back</span></button>
+        </div>
+        <div id="detailBody"></div>
+      </section>
+
+      <!-- REPORT -->
+      <section id="screen-report" class="screen hidden">
+        <div class="section-head">
+          <h1 data-i18n="monthlyReport">Monthly report</h1>
+          <button class="btn btn-ghost noprint" data-nav="home">← <span data-i18n="back">Back</span></button>
+        </div>
+        <div id="reportBody"></div>
+        <div class="actions noprint">
+          <button id="printBtn" class="btn btn-primary">🖨️ <span data-i18n="exportPdf">Save as PDF</span></button>
+          <button id="shareBtn" class="btn">💬 WhatsApp</button>
+        </div>
+      </section>
+
+      <!-- SETTINGS -->
+      <section id="screen-settings" class="screen hidden">
+        <div class="section-head">
+          <h1 data-i18n="settings">Settings</h1>
+          <button class="btn btn-ghost" data-nav="home">← <span data-i18n="back">Back</span></button>
+        </div>
+        <form id="settingsForm" class="card form">
+          <label><span data-i18n="yourName">Your name</span><input name="ashaName" /></label>
+          <label><span data-i18n="phcNumber">PHC / ANM phone number</span><input name="phcPhone" inputmode="tel" /></label>
+          <label class="check"><input type="checkbox" name="autoListen" /> <span data-i18n="autoListen">Listen for “yes / no” automatically after reading back</span></label>
+          <button class="btn btn-primary" type="submit" data-i18n="save">Save</button>
+        </form>
+        <div class="card">
+          <p><strong>Speech recognition:</strong> <span id="srStatus"></span></p>
+          <p><strong>Understanding:</strong> <span id="aiStatus"></span></p>
+          <p class="muted">Saathi Voice only records information. It never diagnoses or gives medical advice.</p>
+          <button id="resetBtn" class="btn btn-ghost">↺ Reset demo data</button>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <script src="parser.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>

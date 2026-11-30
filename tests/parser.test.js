@@ -1,0 +1,154 @@
+// Run: node tests/parser.test.js
+const assert = require('assert');
+const P = require('../public/parser.js');
+
+const today = new Date(2026, 10, 28); // Saturday 28 Nov 2026
+const people = [
+  { id: 'b1', name: 'Meena S', aliases: ['மீனா', 'मीना'] },
+  { id: 'b2', name: 'Meera R', aliases: ['மீரா', 'मीरा'] },
+  { id: 'b3', name: 'Priya K', aliases: ['பிரியா', 'प्रिया'] },
+  { id: 'b4', name: 'Priya M', aliases: ['பிரியா', 'प्रिया'] },
+];
+let passed = 0;
+function test(name, fn) { fn(); passed++; console.log('✓', name); }
+
+test('English full visit', () => {
+  const r = P.parse('Meena, seventh month, BP 120 by 80, iron tablets given, next visit Tuesday', { today });
+  assert.strictEqual(r.pregnancy_month, 7);
+  assert.strictEqual(r.bp, '120/80');
+  assert.deepStrictEqual(r.medicines, ['Iron (IFA) tablets']);
+  assert.strictEqual(r.next_visit_date, '2026-12-01');
+  assert.strictEqual(P.matchName('Meena seventh month', people).beneficiary.id, 'b1');
+});
+test('Tamil script', () => {
+  const r = P.parse('மீனா ஏழாவது மாதம் பிபி 120 பை 80 அடுத்த வருகை செவ்வாய்', { today });
+  assert.strictEqual(r.pregnancy_month, 7);
+  assert.strictEqual(r.bp, '120/80');
+  assert.strictEqual(r.next_visit_date, '2026-12-01');
+  assert.strictEqual(P.matchName('மீனா ஏழாவது மாதம்', people).beneficiary.id, 'b1');
+});
+test('Hindi script', () => {
+  const r = P.parse('मीना सातवां महीना बीपी 120 बटा 80 आयरन दिया अगली विज़िट मंगलवार', { today });
+  assert.strictEqual(r.pregnancy_month, 7);
+  assert.strictEqual(r.next_visit_date, '2026-12-01');
+});
+test('Ambiguous name asks', () => {
+  assert.strictEqual(P.matchName('Priya baby 10 days old', people).status, 'ambiguous');
+  assert.strictEqual(P.matchName('Priya K eighth month', people).beneficiary.id, 'b3');
+});
+test('New beneficiary', () => {
+  const m = P.matchName('Kamala fourth month', people);
+  assert.strictEqual(m.status, 'new');
+  assert.strictEqual(m.name, 'Kamala');
+});
+test('Danger signs and negation', () => {
+  assert.deepStrictEqual(P.parse('bleeding and severe headache', { today }).danger_signs, ['Bleeding', 'Severe headache']);
+  assert.deepStrictEqual(P.parse('no bleeding', { today }).danger_signs, []);
+  assert.deepStrictEqual(P.parse('बुखार नहीं है', { today }).danger_signs, []);
+});
+test('Relative dates', () => {
+  assert.strictEqual(P.parse('next visit tomorrow', { today }).next_visit_date, '2026-11-29');
+  assert.strictEqual(P.parse('next visit in 7 days', { today }).next_visit_date, '2026-12-05');
+  assert.strictEqual(P.parse('next visit 5th December', { today }).next_visit_date, '2026-12-05');
+});
+test('Yes / no', () => {
+  assert.ok(P.isYes('yes save it'));
+  assert.ok(P.isYes('சரி'));
+  assert.ok(P.isYes('हाँ'));
+  assert.ok(!P.isYes('no, next visit Wednesday'));
+});
+test('Tamil-script English loanwords', () => {
+  const r = P.parse('மீனா 7th மந்த் பிபி பை 120/80 அயன் டேப்லட்ஸ் கிவென் நெக்ஸ்ட் விசிட் டியூஸ்டே', { today });
+  assert.strictEqual(r.pregnancy_month, 7);
+  assert.strictEqual(r.bp, '120/80');
+  assert.deepStrictEqual(r.medicines, ['Iron (IFA) tablets']);
+  assert.strictEqual(r.next_visit_date, '2026-12-01');
+  assert.strictEqual(P.parse('மீனா 7th மந்த் நெக்ஸ்ட் டே', { today }).next_visit_date, '2026-11-29');
+  assert.ok(P.isYes('யெஸ்'));
+});
+test('Devanagari-script English loanwords', () => {
+  const r = P.parse('मीना सेवंथ मंथ बीपी 120 बाय 80 नेक्स्ट विज़िट ट्यूज़डे', { today });
+  assert.strictEqual(r.pregnancy_month, 7);
+  assert.strictEqual(r.bp, '120/80');
+  assert.strictEqual(r.next_visit_date, '2026-12-01');
+});
+test('Intents', () => {
+  assert.strictEqual(P.parse('who is due today', { today }).intent, 'due_today');
+  assert.strictEqual(P.parse('make my report', { today }).intent, 'report');
+  assert.strictEqual(P.parse('when did I last visit Meena', { today }).intent, 'last_visit');
+});
+// ---------- demo phrases (submission checklist) ----------
+test('Demo a) English full visit with commas', () => {
+  const s = 'Meena, seventh month, BP 120 by 80, iron tablets given, next visit Tuesday';
+  const r = P.parse(s, { today });
+  assert.strictEqual(r.pregnancy_month, 7);
+  assert.strictEqual(r.bp, '120/80');
+  assert.deepStrictEqual(r.medicines, ['Iron (IFA) tablets']);
+  assert.strictEqual(r.next_visit_date, '2026-12-01');
+  const m = P.matchName(s, people);
+  assert.strictEqual(m.status, 'match');
+  assert.strictEqual(m.beneficiary.name, 'Meena S');
+});
+test('Demo b) correction "No, next visit Wednesday"', () => {
+  const s = 'No, next visit Wednesday';
+  assert.strictEqual(P.parse(s, { today }).next_visit_date, '2026-12-02');
+  assert.strictEqual(P.isYes(s), false);
+  assert.strictEqual(P.isNo(s), true);
+});
+test('Demo c) Tamil script with commas', () => {
+  const r = P.parse('மீனா ஏழாவது மாதம், பிபி 120 பை 80, அடுத்த வருகை செவ்வாய்', { today });
+  assert.strictEqual(r.pregnancy_month, 7);
+  assert.strictEqual(r.bp, '120/80');
+  assert.strictEqual(r.next_visit_date, '2026-12-01');
+});
+test('Demo d) ambiguous newborn visit', () => {
+  const s = 'Priya, baby 10 days old, weight checked, BCG given, next visit Friday';
+  const m = P.matchName(s, people);
+  assert.strictEqual(m.status, 'ambiguous');
+  assert.deepStrictEqual(m.candidates.map((c) => c.name).sort(), ['Priya K', 'Priya M']);
+  const r = P.parse(s, { today });
+  assert.strictEqual(r.category, 'newborn');
+  assert.strictEqual(r.next_visit_date, '2026-12-04');
+});
+test('Demo e) danger signs', () => {
+  const r = P.parse('Sunita, fifth month, bleeding and severe headache, next visit tomorrow', { today });
+  assert.ok(r.danger_signs.includes('Bleeding'));
+  assert.ok(r.danger_signs.includes('Severe headache'));
+  assert.strictEqual(r.next_visit_date, '2026-11-29');
+});
+test('Demo f) new beneficiary, no next visit', () => {
+  const s = 'Kamala, fourth month, BP 110 by 70';
+  const m = P.matchName(s, people);
+  assert.strictEqual(m.status, 'new');
+  assert.strictEqual(m.name, 'Kamala');
+  assert.strictEqual(P.parse(s, { today }).next_visit_date, null);
+});
+test('Demo g) query intents', () => {
+  assert.strictEqual(P.parse('who is due today', { today }).intent, 'due_today');
+  assert.strictEqual(P.parse('make my report', { today }).intent, 'report');
+  assert.strictEqual(P.parse('when did I last visit Meena', { today }).intent, 'last_visit');
+});
+console.log(`\n${passed} tests passed`);
+
+// Regression tests for the name-guess / slash-date fixes
+(function () {
+  const eq = (a, b, label) => { assert.deepStrictEqual(a, b, label); console.log('✓ ' + label); };
+  eq(P.matchName('Seventh month visit for Kamala', []).name, 'Kamala', 'name after leading keyword');
+  eq(P.matchName('குழந்தை 10 நாள் கமலா', []).name, 'கமலா', 'Tamil filler words skipped');
+  eq(P.matchName('இன்று கமலா', []).name, 'கமலா', 'Tamil "today" is not a name');
+  eq(P.matchName('आज कमला', []).name, 'कमला', 'Hindi "today" is not a name');
+  eq(P.parse('next visit 5/12.', { today }).next_visit_date, '2026-12-05', 'slash date with trailing period');
+})();
+
+// Regression tests for baby-age parsing
+(function () {
+  const eq = (a, b, label) => { assert.deepStrictEqual(a, b, label); console.log('✓ ' + label); };
+  const p1 = P.parse('Pooja ninth month BP 130/90 calcium given next visit in 2 weeks', { today });
+  eq(p1.baby_age, null, '"next visit in 2 weeks" is not a baby age');
+  eq(p1.next_visit_date, '2026-12-12', '"in 2 weeks" still sets next visit');
+  const p2 = P.parse('Revathi 14 months old, measles vaccine given', { today });
+  eq(p2.baby_age, '14 months', '"14 months old" is a baby age');
+  eq(p2.category, 'child', '14 months old is a child');
+  eq(P.parse('Priya, baby 10 days old, weight checked, next visit in 7 days', { today }).baby_age, '10 days', 'baby age kept next to a relative date');
+  eq(P.parse('seventh month, next visit 3 days later', { today }).baby_age, null, '"3 days later" is not a baby age');
+})();
