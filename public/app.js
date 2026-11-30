@@ -18,6 +18,10 @@
       confirmHint: 'Say “yes” to save, or say what to change — e.g. “No, next visit Wednesday”.', back: 'Back', monthlyReport: 'Monthly report',
       exportPdf: 'Save as PDF', yourName: 'Your name', phcNumber: 'PHC / ANM phone number', autoListen: 'Listen for “yes / no” automatically after reading back',
       tapToStop: 'Tap to stop', pillDue: 'Due today', pillOverdue: 'Overdue', pillVisited: 'Visited', pillNext: 'Next',
+      month: 'Month', pregnant: 'Pregnant', newborn: 'Newborn', child: 'Child', visitHistory: 'Visit history', noVisits: 'No visits yet.',
+      date: 'Date', details: 'Details', name: 'Name', type: 'Type', flags: 'Flags', totalVisits: 'Total visits', pregVisits: 'Pregnancy visits',
+      newbornVisits: 'Newborn visits', childVisits: 'Child visits', overdueFollow: 'Overdue follow-ups', dangerVisits: 'Visits with danger signs (referred)',
+      overdueLbl: 'Overdue', due7: 'Due in next 7 days', none: 'None', noVisitsMonth: 'No visits this month yet.',
     },
     ta: {
       urgentTitle: 'இது அவசரமாக இருக்கலாம்', callPhc: 'PHC-ஐ அழைக்கவும்', homeHint: 'வருகைக்குப் பிறகு மைக்கை தொட்டு பேசுங்கள்.', speak: 'பேசுங்கள்',
@@ -28,6 +32,10 @@
       confirmHint: 'சேமிக்க “சரி” என்று சொல்லுங்கள், அல்லது என்ன மாற்ற வேண்டும் என்று சொல்லுங்கள்.', back: 'பின்', monthlyReport: 'மாத அறிக்கை',
       exportPdf: 'PDF ஆக சேமி', yourName: 'உங்கள் பெயர்', phcNumber: 'PHC / ANM தொலைபேசி எண்', autoListen: 'படித்த பின் “சரி / இல்லை” தானாக கேட்கவும்',
       tapToStop: 'நிறுத்த தொடவும்', pillDue: 'இன்று', pillOverdue: 'தாமதம்', pillVisited: 'பார்த்தாச்சு', pillNext: 'அடுத்து',
+      month: 'மாதம்', pregnant: 'கர்ப்பிணி', newborn: 'பச்சிளம் குழந்தை', child: 'குழந்தை', visitHistory: 'வருகை வரலாறு', noVisits: 'இன்னும் வருகைகள் இல்லை.',
+      date: 'தேதி', details: 'விவரம்', name: 'பெயர்', type: 'வகை', flags: 'எச்சரிக்கை', totalVisits: 'மொத்த வருகைகள்', pregVisits: 'கர்ப்ப வருகைகள்',
+      newbornVisits: 'பச்சிளம் குழந்தை வருகைகள்', childVisits: 'குழந்தை வருகைகள்', overdueFollow: 'தாமதமான வருகைகள்', dangerVisits: 'ஆபத்து அறிகுறி வருகைகள் (பரிந்துரைக்கப்பட்டது)',
+      overdueLbl: 'தாமதம்', due7: 'அடுத்த 7 நாட்களில்', none: 'இல்லை', noVisitsMonth: 'இந்த மாதம் இன்னும் வருகைகள் இல்லை.',
     },
     hi: {
       urgentTitle: 'यह ज़रूरी हो सकता है', callPhc: 'PHC को कॉल करें', homeHint: 'विज़िट के बाद माइक दबाकर बोलिए।', speak: 'बोलिए',
@@ -38,6 +46,10 @@
       confirmHint: 'सेव करने के लिए “हाँ” बोलिए, या बताइए क्या बदलना है।', back: 'वापस', monthlyReport: 'मासिक रिपोर्ट',
       exportPdf: 'PDF सेव करें', yourName: 'आपका नाम', phcNumber: 'PHC / ANM फ़ोन नंबर', autoListen: 'पढ़ने के बाद “हाँ / नहीं” अपने आप सुनें',
       tapToStop: 'रोकने के लिए दबाएँ', pillDue: 'आज', pillOverdue: 'बकाया', pillVisited: 'हो गई', pillNext: 'अगली',
+      month: 'महीना', pregnant: 'गर्भवती', newborn: 'नवजात', child: 'बच्चा', visitHistory: 'विज़िट इतिहास', noVisits: 'अभी कोई विज़िट नहीं।',
+      date: 'तारीख़', details: 'विवरण', name: 'नाम', type: 'प्रकार', flags: 'चेतावनी', totalVisits: 'कुल विज़िट', pregVisits: 'गर्भावस्था विज़िट',
+      newbornVisits: 'नवजात विज़िट', childVisits: 'बच्चों की विज़िट', overdueFollow: 'बकाया फ़ॉलो-अप', dangerVisits: 'खतरे के लक्षण वाली विज़िट (रेफ़र)',
+      overdueLbl: 'बकाया', due7: 'अगले 7 दिनों में', none: 'कोई नहीं', noVisitsMonth: 'इस महीने अभी कोई विज़िट नहीं।',
     },
   };
 
@@ -365,9 +377,9 @@
   const LANG_NAME = { ta: 'தமிழ்', hi: 'हिन्दी', en: 'English' };
   function describe(b) {
     let s = '';
-    if (b.category === 'pregnant') s = `🤰 ${b.pregnancyMonth ? 'Month ' + b.pregnancyMonth : 'Pregnant'}`;
-    else if (b.category === 'newborn') s = `👶 Newborn${b.babyAge ? ' · ' + b.babyAge : ''}`;
-    else if (b.category === 'child') s = `🧒 Child${b.babyAge ? ' · ' + b.babyAge : ''}`;
+    if (b.category === 'pregnant') s = `🤰 ${b.pregnancyMonth ? ui('month') + ' ' + b.pregnancyMonth : ui('pregnant')}`;
+    else if (b.category === 'newborn') s = `👶 ${ui('newborn')}${b.babyAge ? ' · ' + b.babyAge : ''}`;
+    else if (b.category === 'child') s = `🧒 ${ui('child')}${b.babyAge ? ' · ' + b.babyAge : ''}`;
     return LANG_NAME[b.lang] ? `${s}${s ? ' · ' : ''}${LANG_NAME[b.lang]}` : s;
   }
   const lastVisit = (b) => (b.visits && b.visits.length ? b.visits[b.visits.length - 1] : null);
@@ -408,11 +420,11 @@
     show('detail');
     $('#detailName').textContent = b.name;
     const rows = [...(b.visits || [])].reverse().map((v) => `<tr><td>${fmtShort(v.date)}</td><td>${esc([
-      v.pregnancy_month ? 'Month ' + v.pregnancy_month : '', v.baby_age || '', v.bp ? 'BP ' + v.bp : '',
+      v.pregnancy_month ? ui('month') + ' ' + v.pregnancy_month : '', v.baby_age || '', v.bp ? 'BP ' + v.bp : '',
       (v.checks || []).filter((c) => c !== 'BP').join(', '), (v.medicines || []).join(', '), v.notes || '',
     ].filter(Boolean).join(' · '))}${(v.danger_signs || []).length ? ` <strong style="color:var(--red)">⚠️ ${esc(v.danger_signs.join(', '))}</strong>` : ''}</td></tr>`).join('');
-    $('#detailBody').innerHTML = `<div class="card"><p>${esc(describe(b))}</p><p><strong>Next visit:</strong> ${esc(fmtDate(b.nextVisit, 'en'))}</p></div>
-      <h2>Visit history</h2>${rows ? `<table><thead><tr><th>Date</th><th>Details</th></tr></thead><tbody>${rows}</tbody></table>` : '<p class="empty">No visits yet.</p>'}`;
+    $('#detailBody').innerHTML = `<div class="card"><p>${esc(describe(b))}</p><p><strong>${esc(ui('fNext'))}:</strong> ${esc(fmtDate(b.nextVisit))}</p></div>
+      <h2>${esc(ui('visitHistory'))}</h2>${rows ? `<table><thead><tr><th>${esc(ui('date'))}</th><th>${esc(ui('details'))}</th></tr></thead><tbody>${rows}</tbody></table>` : `<p class="empty">${esc(ui('noVisits'))}</p>`}`;
   }
 
   function monthStats() {
@@ -429,21 +441,22 @@
 
   function renderReport() {
     const s = monthStats();
-    const monthName = today().toLocaleDateString('en-IN', { month: 'long', year: 'numeric' });
-    const rows = s.visits.sort((a, b) => b.v.date.localeCompare(a.v.date)).map(({ b, v }) => `<tr><td>${fmtShort(v.date)}</td><td>${esc(b.name)}</td><td>${esc(v.category || b.category || '')}</td><td>${(v.danger_signs || []).length ? '⚠️ ' + esc(v.danger_signs.join(', ')) : ''}</td></tr>`).join('');
+    const monthName = today().toLocaleDateString({ ta: 'ta-IN', hi: 'hi-IN', en: 'en-IN' }[code()], { month: 'long', year: 'numeric' });
+    const rows = s.visits.sort((a, b) => b.v.date.localeCompare(a.v.date)).map(({ b, v }) => { const c = v.category || b.category; return `<tr><td>${fmtShort(v.date)}</td><td>${esc(b.name)}</td><td>${esc(c ? ui(c) : '')}</td><td>${(v.danger_signs || []).length ? '⚠️ ' + esc(v.danger_signs.join(', ')) : ''}</td></tr>`; }).join('');
+    const L = (k) => esc(ui(k));
     $('#reportBody').innerHTML = `
       <p class="muted">${esc(state.settings.ashaName)} · ${esc(monthName)}</p>
       <div class="stat-grid">
-        <div class="stat"><div class="n">${s.visits.length}</div><div class="l">Total visits</div></div>
-        <div class="stat"><div class="n">${s.by.pregnant}</div><div class="l">Pregnancy visits</div></div>
-        <div class="stat"><div class="n">${s.by.newborn}</div><div class="l">Newborn visits</div></div>
-        <div class="stat"><div class="n">${s.by.child}</div><div class="l">Child visits</div></div>
-        <div class="stat"><div class="n" style="color:var(--red)">${s.overdue.length}</div><div class="l">Overdue follow-ups</div></div>
-        <div class="stat"><div class="n" style="color:var(--amber)">${s.danger.length}</div><div class="l">Visits with danger signs (referred)</div></div>
+        <div class="stat"><div class="n">${s.visits.length}</div><div class="l">${L('totalVisits')}</div></div>
+        <div class="stat"><div class="n">${s.by.pregnant}</div><div class="l">${L('pregVisits')}</div></div>
+        <div class="stat"><div class="n">${s.by.newborn}</div><div class="l">${L('newbornVisits')}</div></div>
+        <div class="stat"><div class="n">${s.by.child}</div><div class="l">${L('childVisits')}</div></div>
+        <div class="stat"><div class="n" style="color:var(--red)">${s.overdue.length}</div><div class="l">${L('overdueFollow')}</div></div>
+        <div class="stat"><div class="n" style="color:var(--amber)">${s.danger.length}</div><div class="l">${L('dangerVisits')}</div></div>
       </div>
-      <div class="card"><strong>Overdue:</strong> ${s.overdue.map((b) => esc(b.name)).join(', ') || 'None'}<br/>
-      <strong>Due in next 7 days:</strong> ${s.upcoming.map((b) => `${esc(b.name)} (${fmtShort(b.nextVisit)})`).join(', ') || 'None'}</div>
-      ${rows ? `<table><thead><tr><th>Date</th><th>Name</th><th>Type</th><th>Flags</th></tr></thead><tbody>${rows}</tbody></table>` : '<p class="empty">No visits this month yet.</p>'}`;
+      <div class="card"><strong>${L('overdueLbl')}:</strong> ${s.overdue.map((b) => esc(b.name)).join(', ') || L('none')}<br/>
+      <strong>${L('due7')}:</strong> ${s.upcoming.map((b) => `${esc(b.name)} (${fmtShort(b.nextVisit)})`).join(', ') || L('none')}</div>
+      ${rows ? `<table><thead><tr><th>${L('date')}</th><th>${L('name')}</th><th>${L('type')}</th><th>${L('flags')}</th></tr></thead><tbody>${rows}</tbody></table>` : `<p class="empty">${L('noVisitsMonth')}</p>`}`;
   }
 
   function reportText() {

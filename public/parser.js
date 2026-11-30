@@ -90,6 +90,9 @@
     'முதல்': 1, 'முதலாவது': 1, 'இரண்டாவது': 2, 'ரெண்டாவது': 2, 'மூன்றாவது': 3, 'மூணாவது': 3,
     'நான்காவது': 4, 'நாலாவது': 4, 'ஐந்தாவது': 5, 'அஞ்சாவது': 5, 'ஆறாவது': 6, 'ஏழாவது': 7,
     'எட்டாவது': 8, 'ஒன்பதாவது': 9,
+    // Tamil spoken "-ஆம்" form, e.g. "ஏழாம் மாதம்"
+    'முதலாம்': 1, 'இரண்டாம்': 2, 'ரெண்டாம்': 2, 'மூன்றாம்': 3, 'மூணாம்': 3, 'நான்காம்': 4, 'நாலாம்': 4,
+    'ஐந்தாம்': 5, 'அஞ்சாம்': 5, 'ஆறாம்': 6, 'ஏழாம்': 7, 'எட்டாம்': 8, 'ஒன்பதாம்': 9,
     // Hindi
     'पहला': 1, 'पहले': 1, 'दूसरा': 2, 'दूसरे': 2, 'तीसरा': 3, 'तीसरे': 3, 'चौथा': 4, 'चौथे': 4,
     'पांचवां': 5, 'पाँचवाँ': 5, 'पांचवा': 5, 'पाँचवें': 5, 'छठा': 6, 'छठे': 6, 'सातवां': 7, 'सातवाँ': 7,
@@ -100,7 +103,7 @@
   const DAYS = {
     sunday: 0, monday: 1, tuesday: 2, wednesday: 3, thursday: 4, friday: 5, saturday: 6,
     ravivar: 0, somvar: 1, mangalvar: 2, budhvar: 3, guruvar: 4, shukravar: 5, shanivar: 6,
-    nyayiru: 0, gnayiru: 0, thingal: 1, sevvai: 2, budhan: 3, puthan: 3, vyazhan: 4, viyazhan: 4, velli: 5,
+    nyayiru: 0, gnayiru: 0, thingal: 1, sevvai: 2, budhan: 3, puthan: 3, vyazhan: 4, viyazhan: 4, velli: 5, sani: 6, shani: 6,
     'ஞாயிறு': 0, 'ஞாயிற்று': 0, 'திங்கள்': 1, 'திங்கட்': 1, 'செவ்வாய்': 2, 'புதன்': 3, 'வியாழன்': 4, 'வியாழக்': 4, 'வெள்ளி': 5, 'சனி': 6,
     'रविवार': 0, 'सोमवार': 1, 'मंगलवार': 2, 'बुधवार': 3, 'गुरुवार': 4, 'बृहस्पतिवार': 4, 'शुक्रवार': 5, 'शनिवार': 6,
   };
@@ -139,7 +142,9 @@
     { label: 'Unconscious', words: ['unconscious', 'fainted', 'மயக்கம்', 'बेहोश'] },
   ];
   const NEGATIONS_BEFORE = /(^|[^a-z])(no|without|denies|denied)\s+$/;
-  const NEGATIONS_AFTER = /^\s*(இல்லை|இல்ல|नहीं|नही|nahi|illa|illai)/;
+  // Allows filler words between the symptom and the negation, e.g. "காய்ச்சல் எதுவும் இல்லை", "बुखार कोई नहीं"
+  const NEGATIONS_AFTER = /^\s*(?:(?:எதுவும்|ஏதும்|ஏதுவும்|ஒன்றும்|எதும்|கூட|कोई|कुछ|भी|बिल्कुल|any|at all|is)\s*)*(இல்லை|இல்ல|नहीं|नही|nahi|illa|illai|none)/;
+  const BABY_CONTEXT = /குழந்தை|பாப்பா|baby|बच्चा|बच्ची|बच्चे|शिशु/;
 
   const YES = ['yes', 'yeah', 'yep', 'correct', 'right', 'ok', 'okay', 'save', 'save it', 'confirm', 'seri', 'sari', 'sariyana', 'aama', 'aamam', 'haan', 'ha', 'han', 'theek', 'thik', 'sahi', 'சரி', 'ஆமா', 'ஆம்', 'ஓகே', 'சேமி', 'हाँ', 'हां', 'ठीक', 'सही', 'ओके', 'सेव'];
   const NO = ['no', 'nope', 'wrong', 'change', 'not correct', 'illa', 'illai', 'venam', 'vendam', 'nahi', 'nahin', 'galat', 'இல்லை', 'இல்ல', 'வேண்டாம்', 'தப்பு', 'नहीं', 'नही', 'ना', 'गलत'];
@@ -158,18 +163,19 @@
       const w = t.match(/(first|second|third|fourth|fifth|sixth|seventh|eighth|ninth)\s+(?:month|mahina|maasam)/);
       if (w) return ORDINALS[w[1]];
     }
-    if (!m) m = t.match(/(\d{1,2})\s*(?:வது|ஆவது|ஆம்)?\s*மாத/);
+    if (!m) m = t.match(/(\d{1,2})\s*(?:வது|ஆவது|ஆம்)?\s*மா(?:த|ச)/);
     if (!m) m = t.match(/(\d{1,2})\s*(?:वां|वाँ|वें|वा)?\s*(?:महीन|माह)/);
     if (m) {
-      // ignore "5 months old" (that is a baby's age, not pregnancy month)
-      const after = t.slice(t.indexOf(m[0]) + m[0].length, t.indexOf(m[0]) + m[0].length + 6);
+      // ignore "5 months old" / "7 மாசம் குழந்தை" / "7 महीने का" (that is a baby's age, not pregnancy month)
+      const after = t.slice(t.indexOf(m[0]) + m[0].length, t.indexOf(m[0]) + m[0].length + 14);
       if (/^\s*old/.test(after) || /s\s*old/.test(m[0] + after)) return null;
+      if (/^\S*\s*(குழந்தை|ஆன|का|की|के)(\s|$)/.test(after)) return null;
       const n = Number(m[1]);
       return n >= 1 && n <= 9 ? n : null;
     }
     for (const [word, n] of Object.entries(ORDINALS)) {
       if (/^[a-z]+$/.test(word)) continue;
-      if (t.includes(word) && (t.includes('மாத') || t.includes('महीन') || t.includes('माह'))) return n <= 9 ? n : null;
+      if (t.includes(word) && (t.includes('மாத') || t.includes('மாச') || t.includes('महीन') || t.includes('माह'))) return n <= 9 ? n : null;
     }
     return null;
   }
@@ -177,13 +183,21 @@
   function parseBabyAge(t) {
     // Drop next-visit phrases first, so "next visit in 2 weeks" is not read as the baby's age.
     t = t.replace(/(?:in|after)\s+(?:\d{1,2}|[a-z]+)\s+(?:days?|weeks?)/g, ' ')
-      .replace(/(?:\d{1,2}|[a-z]+)\s+(?:days?|weeks?)\s+(?:later|after)/g, ' ');
+      .replace(/(?:\d{1,2}|[a-z]+)\s+(?:days?|weeks?)\s+(?:later|after)/g, ' ')
+      .replace(/\d{1,2}\s*(?:நாட்கள்|நாள்|வாரங்கள்|வாரம்)\s*(?:கழித்து|கழிச்சு|கழிந்து|பிறகு)/g, ' ')
+      .replace(/\d{1,2}\s*(?:दिन|हफ्ते|हफ़्ते)\s*(?:बाद|में)/g, ' ');
     const m = t.match(/(\d{1,2}|one|two|three|four|five|six|seven|eight|nine|ten|eleven|twelve|fourteen|fifteen|twenty|thirty)\s*(days?|weeks?|months?|years?)\s*(?:old)?/);
     if (!m) {
-      const ta = t.match(/(\d{1,2})\s*(நாள்|வாரம்|மாசம்|மாதம்)\s*(குழந்தை|ஆன)/);
-      if (ta) return `${ta[1]} ${{ 'நாள்': 'days', 'வாரம்': 'weeks', 'மாசம்': 'months', 'மாதம்': 'months' }[ta[2]]}`;
-      const hi = t.match(/(\d{1,2})\s*(दिन|हफ्ते|हफ़्ते|महीने|साल)\s*(का|की)/);
-      if (hi) return `${hi[1]} ${{ 'दिन': 'days', 'हफ्ते': 'weeks', 'हफ़्ते': 'weeks', 'महीने': 'months', 'साल': 'years' }[hi[2]]}`;
+      // Days/weeks are always a baby's age; months/years only next to a baby word ("7 மாசம் குழந்தை", "7 महीने का")
+      const baby = BABY_CONTEXT.test(t);
+      const ta = t.match(/(\d{1,2})\s*(நாட்கள்|நாள்|வாரங்கள்|வாரம்|மாதங்கள்|மாசம்|மாதம்)(?:\s*(குழந்தை|ஆன))?/);
+      if (ta && (/நா|வார/.test(ta[2]) || ta[3] || baby)) {
+        return `${ta[1]} ${/நா/.test(ta[2]) ? 'days' : /வார/.test(ta[2]) ? 'weeks' : 'months'}`;
+      }
+      const hi = t.match(/(\d{1,2})\s*(दिन|हफ्ते|हफ़्ते|हफ्ता|महीने|महीना|साल)(?:\s*(का|की|के))?/);
+      if (hi && (/दिन|हफ/.test(hi[2]) || hi[3] || baby)) {
+        return `${hi[1]} ${/दिन/.test(hi[2]) ? 'days' : /हफ/.test(hi[2]) ? 'weeks' : /साल/.test(hi[2]) ? 'years' : 'months'}`;
+      }
       return null;
     }
     // only count months/years as baby age if "old" is said, to avoid clashing with pregnancy month
@@ -216,7 +230,7 @@
         if (re) { const mm = re.exec(t); if (mm) idx = mm.index + mm[1].length; } else idx = t.indexOf(w);
         if (idx < 0) continue;
         const before = t.slice(Math.max(0, idx - 12), idx);
-        const after = t.slice(idx + w.length, idx + w.length + 10);
+        const after = t.slice(idx + w.length, idx + w.length + 30);
         if (NEGATIONS_BEFORE.test(before) || NEGATIONS_AFTER.test(after)) continue;
         if (!found.includes(item.label)) found.push(item.label);
         break;
@@ -233,7 +247,7 @@
 
   function parseDateFrom(t, today) {
     if (/day after tomorrow|parso|परसों|நாளை மறுநாள்|நாளன்னைக்கு/.test(t)) return ymd(addDays(today, 2));
-    if (/(^|[^a-z])(tomorrow|next day|naalai|naale|nalaiku)([^a-z]|$)|நாளை|நாளைக்கு|(^|\s)कल(\s|$)/.test(t)) return ymd(addDays(today, 1));
+    if (/(^|[^a-z])(tomorrow|next day|naalai|naale|nalaiku)([^a-z]|$)|நாளை|நாளைக்கு|(^|\s)कल(?=$|[\s,.;:!?।])/.test(t)) return ymd(addDays(today, 1));
     let m = t.match(/(?:in|after)\s+(\d{1,2}|one|two|three|four|five|six|seven|eight|nine|ten|fourteen|fifteen|twenty|thirty)\s+(day|days|week|weeks)/)
       || t.match(/(\d{1,2}|one|two|three|four|five|six|seven|eight|nine|ten|fourteen|fifteen)\s+(day|days|week|weeks)\s+(?:later|after)/);
     if (m) {
@@ -289,7 +303,11 @@
       const first = parts[0];
       const keys = [first, ...(b.aliases || []).map(normalize)];
       let best = 0;
-      for (const tok of toks) for (const k of keys) best = Math.max(best, similarity(tok, k));
+      // Skip filler and keyword tokens: "महीना" (month) is 0.8 similar to "मीना" (Meena)
+      for (const tok of toks) {
+        if (STOPWORDS.has(tok) || isKeyword(tok) || /^\d/.test(tok)) continue;
+        for (const k of keys) best = Math.max(best, similarity(tok, k));
+      }
       // surname initial / full-name bonus, e.g. "Priya K" or "Priya Kumar"
       let bonus = 0;
       if (best >= 0.75 && parts.length > 1) {
@@ -328,7 +346,7 @@
   function detectIntent(t) {
     if (/report|रिपोर्ट|अहवाल|அறிக்கை|ரிப்போர்ட்/.test(t)) return 'report';
     if (/last visit|last time|when did i|kadaisi|கடைசியா|கடைசி வருகை|आखिरी|पिछली बार|पिछली विज़िट|पिछली विजिट/.test(t)) return 'last_visit';
-    if (/(who|what).{0,20}(due|today)|due today|today'?s visits|visits today|inniki yaar|இன்னைக்கு யார்|இன்று யார்|aaj kis|आज किस|आज कौन/.test(t)) return 'due_today';
+    if (/(who|what).{0,20}(due|today)|due today|today'?s visits|visits today|inniki yaar|innaiku yaar|(இன்று|இன்னைக்கு|இன்றைக்கு|இன்னிக்கு)\s*(யார்|யாரு|யாருக்கு)|aaj kis|आज किस|आज कौन/.test(t)) return 'due_today';
     return 'log_visit';
   }
 
@@ -338,8 +356,10 @@
     const today = (opts && opts.today) || new Date();
     const t = normalize(text);
     const intent = detectIntent(t);
-    const month = parseMonth(t);
+    let month = parseMonth(t);
     const babyAge = parseBabyAge(t);
+    // "குழந்தை 7 மாசம்" is a 7-month-old baby, not the 7th month of pregnancy
+    if (month && babyAge && /month/.test(babyAge) && BABY_CONTEXT.test(t) && !/pregnan|கர்ப்ப|गर्भ/.test(t)) month = null;
     let category = null;
     if (month || /pregnan|garbh|கர்ப்ப|गर्भ|प्रेग्नें|அம்மா.*மாத/.test(t)) category = 'pregnant';
     else if (babyAge) category = /day|week/.test(babyAge) || /^1 month/.test(babyAge) ? 'newborn' : 'child';

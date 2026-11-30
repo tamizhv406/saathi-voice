@@ -152,3 +152,22 @@ console.log(`\n${passed} tests passed`);
   eq(P.parse('Priya, baby 10 days old, weight checked, next visit in 7 days', { today }).baby_age, '10 days', 'baby age kept next to a relative date');
   eq(P.parse('seventh month, next visit 3 days later', { today }).baby_age, null, '"3 days later" is not a baby age');
 })();
+
+// Regression tests from the QA audit (Tamil / Hindi spoken variants)
+(function () {
+  const eq = (a, b, label) => { assert.deepStrictEqual(a, b, label); console.log('✓ ' + label); };
+  const pp = (s) => P.parse(s, { today });
+  eq(P.matchName('कमला सातवां महीना बीपी 120 बटा 80', people).status, 'new', 'Hindi "महीना" does not match Meena');
+  eq(P.matchName('मीना सातवां महीना', people).beneficiary.name, 'Meena S', 'Hindi "मीना" still matches Meena');
+  eq(pp('காய்ச்சல் எதுவும் இல்லை').danger_signs, [], 'Tamil negation with filler word');
+  eq(pp('bleeding not stopping').danger_signs, ['Bleeding'], '"not stopping" is still a danger sign');
+  eq(pp('மீனா ஏழாவது மாசம்').pregnancy_month, 7, 'Tamil spoken மாசம்');
+  eq(pp('மீனா ஏழாம் மாதம்').pregnancy_month, 7, 'Tamil -ஆம் ordinal');
+  eq(pp('குழந்தை 10 நாட்கள்').baby_age, '10 days', 'Tamil plural days, baby word first');
+  eq(pp('बच्चा 10 दिन').baby_age, '10 days', 'Hindi baby age without का/की');
+  const kid = pp('குழந்தை 7 மாசம்');
+  eq([kid.pregnancy_month, kid.baby_age, kid.category], [null, '7 months', 'child'], 'Tamil 7-month-old baby is not pregnancy month 7');
+  eq(pp('अगली विज़िट कल।').next_visit_date, '2026-11-29', 'Hindi कल with danda');
+  eq(pp('இன்றைக்கு யார்').intent, 'due_today', 'Tamil இன்றைக்கு யார் query');
+  eq(pp('next visit sani').next_visit_date, '2026-12-05', 'Tanglish sani = Saturday');
+})();
